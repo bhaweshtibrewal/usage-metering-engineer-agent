@@ -1,0 +1,21 @@
+{
+  "name": "usage-metering-engineer-agent",
+  "description": "The meter for AI agent token usage. Reads JSON Lines agent session logs (the Claude Code transcript shape), counts each model request once and reports calls, peak context and the four token types per run, per day and per task tag, plus how many launches were tagged. Optional estimated cost from a price sheet you supply. Read-only; never prints message text. Use when you want to know which agent runs, days or tasks used the most tokens, how close runs came to the context limit or whether launches are tagged.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/usage-metering-engineer-agent",
+  "repository": "https://github.com/bhaweshtibrewal/usage-metering-engineer-agent",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ai-ops",
+    "token usage",
+    "LLM cost",
+    "context window",
+    "Claude Code",
+    "agent observability",
+    "agent skill",
+    "xtarvrse"
+  ]
+}

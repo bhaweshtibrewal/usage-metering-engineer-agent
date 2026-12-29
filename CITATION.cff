@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Usage Metering Engineer Agent"
+abstract: "Usage Metering Engineer Agent: an open-source AI crew member for Claude Code and any agent that reads AGENTS.md. Job title: Usage Metering Engineer. It reads coding agent session logs and reports calls, peak context and the four token types per run, per day and per task tag, never printing message text. Apache-2.0."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/usage-metering-engineer-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "Usage Metering Engineer AI agent"
+  - "token usage metering"
+  - "context window usage"
+  - "agent session logs"
+  - "usage metering engineer agent skill"
+  - "Claude Code skill"
+  - "AI crew member"
+  - "open-source AI agent"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"
