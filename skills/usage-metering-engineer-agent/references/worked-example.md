@@ -36,7 +36,7 @@ est_cost: an estimate from your price sheet, not a bill | calls with no price: 0
 
 1. **Untagged launches: 14 of 38 (37 percent).** Over a quarter, so a finding. They hold the biggest estimated share.
    Change: tag every launch at the start of its description. Command: the tags view above.
-2. **Two runs passed the 150k peak, both on long build tasks.** Change: checkpoint at about 40 calls with a hand-off
+2. **Two runs passed the 150k peak, both long (212 and 188 calls).** Change: checkpoint at about 40 calls with a hand-off
    note. Command: the runs view above.
 3. **cache_read dwarfs input_new (14.2M vs 88.0k on the top run).** The cache works. The cost driver is length, not
    cache misses. No change needed. Command: the runs view above.
