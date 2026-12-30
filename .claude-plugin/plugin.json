@@ -1,7 +1,7 @@
 {
   "name": "usage-metering-engineer-agent",
   "description": "Use when you want to know which agent runs, days or tasks used the most tokens, how close a run came to the context limit, whether your agent launches are tagged so tasks can be told apart or what a week cost with your own price sheet. Also for checking before and after a change to your agent setup and for keeping a small CSV ledger of usage. Reads your agent session logs, counts each model request once and reports calls, peak context and the four token types per run, per day and per task tag. Reads only and never prints a message. Not for the weekly report (use token-usage-analyst-agent) or for setting limits (use token-optimization-lead-agent).",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
