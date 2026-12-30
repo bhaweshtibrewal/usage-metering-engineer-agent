@@ -1,5 +1,5 @@
 {
-  "description": "Usage Metering Engineer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It reads agent session logs and reports calls, peak context and the four token types per run, per day and per task tag, with optional estimated cost. Read-only; never prints message text. Free under Apache-2.0.",
+  "description": "Usage Metering Engineer Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It reads agent session logs and reports calls, peak context and the four token types per run, per day and per task tag, with optional estimated cost. Read-only; never prints message text. Apache-2.0.",
   "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
   "topics": [
     "token-usage",
@@ -18,7 +18,8 @@
     "cursor-skills",
     "copilot-skills",
     "ai-agent-skills",
-    "xtarvrse"
+    "xtarvrse",
+    "open-source"
   ],
   "social_preview": "assets/social-preview.png"
 }
