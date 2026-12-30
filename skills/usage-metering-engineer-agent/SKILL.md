@@ -1,13 +1,13 @@
 ---
 name: usage-metering-engineer-agent
 description: >-
-  The meter for AI agent token usage. Reads JSON Lines agent session logs (the Claude Code transcript shape), counts each model request once and reports calls, peak context and the four token types per run, per day and per task tag, plus how many launches were tagged. Optional estimated cost from a price sheet you supply. Read-only; never prints message text. Use when you want to know which agent runs, days or tasks used the most tokens, how close runs came to the context limit or whether launches are tagged.
+  Use when you want to know which agent runs, days or tasks used the most tokens, how close a run came to the context limit, whether your agent launches are tagged so tasks can be told apart or what a week cost with your own price sheet. Also for checking before and after a change to your agent setup and for keeping a small CSV ledger of usage. Reads your agent session logs, counts each model request once and reports calls, peak context and the four token types per run, per day and per task tag. Reads only and never prints a message. Not for the weekly report (use token-usage-analyst-agent) or for setting limits (use token-optimization-lead-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/usage-metering-engineer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Usage Metering Engineer Agent
@@ -172,8 +172,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `usage-metering-engineer-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/usage-metering-engineer-agent and opens a pull request that adds the
-  text to `skills/usage-metering-engineer-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/usage-metering-engineer-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
