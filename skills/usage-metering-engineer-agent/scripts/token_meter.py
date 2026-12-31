@@ -346,8 +346,14 @@ def collect(args):
     until = datetime.strptime(args.until, "%Y-%m-%d").date() if args.until else None
     runs, owner = [], {}
     paths = find_runs(args.root)
-    args.files, args.skipped_all, args.copied = len(paths), 0, 0
+    args.files, args.skipped_all, args.copied, args.older = 0, 0, 0, 0
+    # a file last written before the period cannot hold a call from it, unless the period lies in the future (test logs)
+    start = datetime.combine(since, datetime.min.time(), tz).timestamp() if since and since <= datetime.now(tz).date() else None
     for path in paths:
+        if start and path.stat().st_mtime < start:
+            args.older += 1
+            continue
+        args.files += 1
         run = read_run(path, owner)
         args.skipped_all += run["skipped"]
         args.copied += run["copied"]
@@ -516,7 +522,7 @@ def main(argv=None):
         print(str(exc), file=sys.stderr)
         return 2
     if not any(r["calls"] for r in runs):
-        print(f"nothing to report: {args.files} files read, no model call" + (" in the days given" if args.since or args.until else "")
+        print(f"nothing to report: {args.files} files read" + (f", {args.older} older files not opened" if args.older else "") + ", no model call" + (" in the days given" if args.since or args.until else "")
               + f", {args.skipped_all} lines skipped (not in the supported format)", file=sys.stderr)
         return 2
     if args.mode == "why" and args.ledger:

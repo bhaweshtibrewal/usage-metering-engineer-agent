@@ -3,6 +3,7 @@ import contextlib
 import csv
 import io
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -118,3 +119,9 @@ def test_why_matches_the_worked_example_and_shows_no_text():
     code, out, _ = run("why", "--root", str(ROOT / "examples" / "why"))
     text = (SCRIPTS.parent / "references" / "worked-example.md").read_text()
     assert code == 0 and out.strip() in text and "/work" not in out and "npm test" not in out
+
+
+def test_files_older_than_the_period_are_skipped():
+    d = logs(old=[ev("1", 5)], new=[ev("2", 5)])
+    os.utime(pathlib.Path(d) / "old.jsonl", (1e9, 1e9))
+    assert len(rows("runs", d, "--since", "2026-08-31")) == 1 and len(rows("runs", d)) == 2
