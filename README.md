@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/usage-metering-engineer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/usage-metering-engineer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,11 +19,29 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Usage Metering Engineer Agent** (job title: Usage Metering Engineer) is a free, open-source AI agent skill. It reads coding agent session logs and reports calls, peak context and the four token types per run, per day and per task tag, never printing message text. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Usage Metering Engineer Agent** (job title: Usage Metering Engineer) is a free, open-source AI agent skill. It takes one expensive agent run apart: the minute it went wrong, what came right before and where a fresh start would have paid, never printing message text. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
 
-**Why was that run so expensive?** One command, on the logs you already have:
+**That run cost five times what you expected. When did it go wrong?** One command, on the log you already have:
+
+```text
+$ python3 scripts/token_meter.py timeline run-inbox
+DEAREST CALLS
+  call   33   2 Sep 14:30  $1.14  context  142.0k  138.5k tokens written to the cache a second time, after a break of 100 minutes
+  call   23   2 Sep 12:23  $0.86  context  107.0k  103.5k tokens written to the cache a second time, after a break of 100 minutes
+  call   13   2 Sep 10:16  $0.58  context   72.0k  68.5k tokens written to the cache a second time, after a break of 100 minutes
+
+WHERE A FRESH START PAID MOST: before call 23 at 12:23, with 103.5k tokens in the session. State in a file, clear, go on: about $1.04 less (21%)
+```
+
+Shortened, from the invented logs in `examples/why`. The saving is an upper guess: a fresh session may have to open files again.
+
+**Which of the three?** What to save first over everything: [Token Optimization Lead](https://github.com/bhaweshtibrewal/token-optimization-lead-agent). Why this week cost
+more than the last: [Token Usage Analyst](https://github.com/bhaweshtibrewal/token-usage-analyst-agent). What happened inside one run:
+[Usage Metering Engineer](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent).
+
+**Which runs were dear, and what for?**
 
 ```text
 $ python3 scripts/token_meter.py why
@@ -65,12 +83,13 @@ Cost comes from a dated list price or your own sheet and is always called an est
 
 <br clear="all">
 
-**What it won't do:** the weekly report (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or setting limits (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)).
+**What it won't do:** saying why a week cost more (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or setting limits (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-1. **Takes the dearest runs apart** (`why`): five causes that add up to 100%, what was seen and one change per run.
+1. **Takes one run apart** (`timeline`): the five dearest calls, what came before each and where a fresh start would have paid.
+   **Ranks the dearest runs** (`why`): five causes that add up to 100%, what was seen and one change per run.
 2. Ships Claude list prices with the date they were read. Your own sheet works too (`--prices`). It is always an estimate.
 3. Counts each model request once, also when the log repeats it or a resumed session copied it.
 4. Reports calls, peak context and the four token types (new input, cache-write input, cache-read input, output) per run, per day
@@ -132,7 +151,7 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-You get the dearest runs first, before any question. Then the skill reads `.crew/profile.md` (shared by every crew member) and
+You get the dearest run taken apart first, before any question. Then the skill reads `.crew/profile.md` (shared by every crew member) and
 `.crew/usage-metering-engineer-agent.md` if they exist and asks at most 2 short questions with defaults: your time zone and your own
 prices, if you have any. Skip any question, or say "reconfigure" later. No secrets are stored, only environment variable
 names.

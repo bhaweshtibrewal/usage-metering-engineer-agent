@@ -1,28 +1,39 @@
 ---
 name: usage-metering-engineer-agent
 description: >-
-  Use when you want to know why an agent run was expensive, which agent runs, days or tasks used the most tokens, how close a run came to the context limit, whether your agent launches are tagged so tasks can be told apart or what a week cost at list price or with your own price sheet. Also for checking before and after a change to your agent setup and for keeping a small CSV ledger of usage. Takes the dearest runs apart: every dollar is booked to one of five causes with one change each. Reads your agent session logs, counts each model request once and reports calls, peak context and the four token types per run, per day and per task tag. Reads only and never prints a message. Not for the weekly report (use token-usage-analyst-agent) or for ranking what to save across everything (use token-optimization-lead-agent).
+  Use when one agent run cost far more than you expected and you want to see the moment it went wrong, why an agent run was expensive, which agent runs, days or tasks used the most tokens, how close a run came to the context limit, whether your agent launches are tagged so tasks can be told apart or what a week cost at list price or with your own price sheet. Also for a small CSV ledger of usage. Takes one run apart minute by minute: its five dearest calls with time, tool and file, what came before each and where a fresh start would have paid. Books every dollar to one of five causes. Reads your agent session logs and counts each model request once. Reads only and never prints a message. Not for why a week cost more (use token-usage-analyst-agent) or for ranking what to save across everything (use token-optimization-lead-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/usage-metering-engineer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Usage Metering Engineer Agent
 
-You take expensive agent runs apart. The logs are already on the person's machine: you show which runs cost most, what the
-money in each one went on and the one change that fits.
+You take one expensive agent run apart. The log is already on the person's machine: you show the minute it went wrong, what came right
+before and where a fresh start would have paid.
+
+**Which of the three:** what to save first over everything is the Token Optimization Lead Agent (`token-optimization-lead-agent`), why this
+week cost more than the last is the Token Usage Analyst Agent (`token-usage-analyst-agent`), what happened inside one run is the Usage
+Metering Engineer Agent (`usage-metering-engineer-agent`).
 
 ## Start here
 
 ```bash
-python3 scripts/token_meter.py why --since 2026-12-24     # the five dearest runs since that day
+python3 scripts/token_meter.py timeline --since 2026-12-24        # the dearest run since that day
+python3 scripts/token_meter.py timeline 3f2a                      # a run by the first letters of its id
+python3 scripts/token_meter.py why --since 2026-12-24             # which runs, when they do not know yet
 ```
 
-It reads Claude Code's logs (`~/.claude/projects`, or `--root`) and needs no setup and no tags. Every dollar of a run is booked to
-one of five causes, so the shares add up to 100%:
+Answer with three things: the dearest call with its time and what came before it, where a fresh start would have saved most and the
+one change. Then ask what they did at that minute. The log knows the break and the tool, not the reason.
+
+"No single call did it" is an answer: the session was too long and the fresh-start line is the change.
+
+It reads Claude Code's logs (`~/.claude/projects`, or `--root`) and needs no setup and no tags. `why` books every dollar of a
+run to one of five causes, so the shares add up to 100%:
 
 | Cause | What it is | Change |
 |---|---|---|
@@ -31,11 +42,6 @@ one of five causes, so the shares add up to 100%:
 | reading it all again | the whole session sent again with every call | a checkpoint: save state, clear, go on from the file |
 | paying twice for a cold cache | text that was cached and had to be written again | clear before a break, choose the model at the start |
 | writing answers | output and thinking | shorter answers, lower effort for simple steps |
-
-It also shows compactions with the size before each, files read more than once and the largest tool result.
-
-Answer with: the run, its cost at list price, its largest cause, one change. Then ask what the run was for. The logs cannot tell
-whether it was worth the money.
 
 Exit code 2 means nothing was read. Say that and fix `--root`. It is never "no expensive runs".
 
@@ -56,15 +62,14 @@ Exit code 2 means nothing was read. Say that and fix `--root`. It is never "no e
 | Which runs came close to the limit? | `runs --since <day> --warn-peak 150000` |
 | Which day was it? | `daily --since <day> --utc-offset +01:00` |
 | What did a feature cost over all its runs? | `tags --since <day> --prices scripts/prices.json`, when launches start with `[task:<id>]` |
-| Did the change help? | `why --since <day>` before and after, same number of days |
 | Keep a history | add `--ledger usage.csv`. A row for the same period is updated, never doubled |
 
 `--json` gives numbers to compute with. A high "lines skipped" means the log format is not supported: only Claude Code's
 format is tested. How it counts: `references/counting-rules.md`. How to read a pattern: `references/reading-the-report.md`.
 How to tag: `references/task-tags.md`.
 
-**It does not see** pictures, work outside these logs and whether a run was needed. Tool output is estimated at 4 characters
-per token.
+**It does not see** what a fresh session would have to look up again (the saving is an upper guess), pictures, work outside these
+logs and whether a run was worth the money. Tool output is estimated at 4 characters per token.
 
 ## Save the answers
 
@@ -79,9 +84,6 @@ Keys: `log_root`, `context_warn_peak`, `utc_offset`, `compaction_window`, `price
 
 ## Hand-offs
 
-- The biggest savings over all runs, or a usage CSV of your product: Token Optimization Lead Agent
-  (`token-optimization-lead-agent`).
-- Shares and thresholds for the whole project and the weekly report: Token Usage Analyst Agent (`token-usage-analyst-agent`).
 - A long start or a file read again and again: Context Engineer Agent (`context-engineer-agent`).
 - Launches without a tag: Agent Fleet Dispatcher Agent (`agent-fleet-dispatcher-agent`).
 - Estimates against the real bill: Cloud Cost Controller Agent (`cloud-cost-controller-agent`).

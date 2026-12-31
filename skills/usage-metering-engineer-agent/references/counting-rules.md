@@ -2,6 +2,13 @@
 
 These rules keep the numbers honest and repeatable.
 
+## Where a fresh start would have paid
+
+For each call the script asks: what if the session had been saved to a file and cleared right before it? Saved: the tokens above the
+new start that were read again, or written to the cache again after a break, up to the next compaction. Paid: the run's own first
+call plus a state file of 5,000 tokens (a rule of thumb). It prints the call with the largest difference when that is at least 5% of the
+run. The new session may have to open files again. That is not in the sum, so treat the saving as an upper guess.
+
 ## One call is one request
 
 Many logs write a separate line for each content block of a reply, and each of those lines carries the same usage

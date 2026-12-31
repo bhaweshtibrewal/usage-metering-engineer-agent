@@ -6,6 +6,8 @@ inputs or tool results, because transcripts can hold keys and private data. It n
 It writes nothing except an optional CSV ledger, which needs --ledger.
 
 Modes:
+  timeline [run]   one run minute by minute: its five dearest calls, what came before each and where a fresh start would have paid.
+           Without a name it takes the dearest run of the period. The first letters of an id are enough
   why      the dearest runs taken apart: every dollar of a run booked to one of five causes, with one change each
   runs     one row per transcript file: calls, peak context, the four token types, summed context
   daily    one row per day; a call lands on the day its timestamp falls in
@@ -26,6 +28,8 @@ Counting rules:
   context of a call = new input plus cache-write input plus cache-read input; peak_ctx = the biggest call of a run
   ctx_sum = every call context of a run added up; a size signal, not a bill
   a launch description that begins with [task:<id>] gives the run its task tag
+timeline: a fresh start is priced as the run's own first call plus a state file of 5,000 tokens. The tokens saved are the ones read
+or cached again after that point. What the new session would have to look up again is not in the sum.
 Limits: tool output is estimated at 4 characters per token, pictures are not counted. It cannot tell whether a run was
 needed. Exit codes: 0 printed, 2 nothing was read or an option is wrong.
 Standard library only. Python 3.9 or newer.
@@ -124,6 +128,7 @@ def read_run(path, owner=None):
            "results": [], "compactions": [], "reads": {}}
     owner = {} if owner is None else owner   # request id -> the file that holds it first, shared by all files
     groups, order, tools = {}, [], {}        # request id -> its calls, replaced when a later line says more
+    names, waiting = {}, []                  # tool id -> file name it worked on; results since the last call
     meta = path.with_suffix(".meta.json")
     if meta.exists():
         try:
@@ -157,11 +162,15 @@ def read_run(path, owner=None):
                 if not isinstance(block, dict):
                     continue
                 if block.get("type") == "tool_result":
-                    run["results"].append((tools.get(block.get("tool_use_id"), "unknown"), result_tokens(block.get("content"))))
+                    size = result_tokens(block.get("content"))
+                    run["results"].append((tools.get(block.get("tool_use_id"), "unknown"), size))
+                    waiting.append((size, tools.get(block.get("tool_use_id"), "unknown"), names.get(block.get("tool_use_id"), "")))
                 if block.get("type") != "tool_use":
                     continue
                 inp = block.get("input") if isinstance(block.get("input"), dict) else {}
                 tools[block.get("id")] = safe_id(block.get("name"))
+                if isinstance(inp.get("file_path"), str):
+                    names[block.get("id")] = safe_id(re.split(r"[\\/]", inp["file_path"])[-1])
                 if block.get("name") in LAUNCH_TOOLS:
                     run["launches"].append(tag_of(inp.get("description")))
                 if block.get("name") == "Read" and isinstance(inp.get("file_path"), str):
@@ -175,8 +184,12 @@ def read_run(path, owner=None):
             if key and key in groups:
                 for c in calls:
                     c["ts"] = groups[key][0]["ts"] if groups[key] else ts
+                    c["fed"] = groups[key][0]["fed"] if groups[key] else []
                 groups[key][:] = calls  # the last line of a request holds the full count
                 continue
+            for c in calls:
+                c["fed"] = waiting
+            waiting = []
             order.append(calls)
             if key:
                 groups[key] = calls
@@ -324,6 +337,98 @@ def print_why(rows, total, runs, prices_from):
             facts.append(f"largest tool result: {r['largest_result']['tool']} {human(r['largest_result']['tokens'])}")
         print("   seen: " + ("; ".join(facts) or "nothing unusual"))
         print("   change: " + r["change"])
+
+
+HANDOVER = 5_000  # tokens of a state file that a fresh session reads first
+
+
+def written_twice(prev, c):
+    """Tokens of the session that were in the cache at the call before and had to be written again."""
+    lost = min(prev["ctx"], c["ctx"]) - c["cread"] if prev else 0
+    return lost if lost >= 5000 and c["ctx"] >= 0.7 * prev["ctx"] else 0
+
+
+def best_cut(run):
+    """(index of the call before which a fresh start pays most, dollars saved), or None when it is under 5% of the run."""
+    calls = run["calls"]
+    if len(calls) < 3:
+        return None
+    base, cuts, best = calls[0]["ctx"] + HANDOVER, sorted(i for i, _ in run["compactions"]), None
+    for i in range(1, len(calls)):
+        extra, row = calls[i - 1]["ctx"] - base, calls[i].get("row")
+        if extra <= 0 or row is None:
+            continue
+        stop, saved = next((x for x in cuts if x > i), len(calls)), 0.0  # a compaction makes the session small by itself
+        for n in range(i, stop):
+            c = calls[n]
+            if "row" not in c or n in cuts:
+                continue
+            write = c["row"]["cache_write_1h"] if c["w1h"] else c["row"]["cache_write"]
+            saved += min(c["cread"], extra) * c["row"]["cache_read"] + min(written_twice(calls[n - 1], c), extra) * write
+        saved = (saved - base * (row["cache_write_1h"] if calls[i]["w1h"] else row["cache_write"])) / 1e6
+        if best is None or saved > best[1]:
+            best = (i, saved)
+    return best if best and best[1] >= 0.05 * sum(c.get("cost", 0.0) for c in calls) else None
+
+
+def reason(prev, c, cut_before):
+    """What made this call dear, in words, from counts only."""
+    row = c["row"]
+    write = ((c["cwrite"] - c["w1h"]) * row["cache_write"] + c["w1h"] * row["cache_write_1h"] + c["new"] * row["input_new"]) / 1e6
+    read, out = c["cread"] * row["cache_read"] / 1e6, c["out"] * row["output"] / 1e6
+    fed = max(c["fed"], default=(0, "", ""))
+    source = f"{fed[1]}{' ' + fed[2] if fed[2] else ''} gave {human(fed[0])}" if fed[0] >= 1000 else ""
+    if out >= max(write, read):
+        return f"a long answer: {human(c['out'])} tokens written"
+    if read > write:
+        return f"{human(c['cread'])} tokens of session sent again" + (f", {source}" if source else "")
+    if prev is None:
+        return "the start: instructions, tools and the first question"
+    if cut_before:
+        return "the first call after a compaction"
+    lost = written_twice(prev, c)
+    if lost:
+        gap = int((c["ts"] - prev["ts"]).total_seconds() // 60) if c["ts"] and prev["ts"] else 0
+        cause = f"after a break of {gap} minutes" if gap >= 5 else "without a break: a changed model, effort, tool or start does this"
+        return f"{human(lost)} tokens written to the cache a second time, {cause}"
+    return source or f"{human(c['cwrite'] + c['new'])} tokens of new text"
+
+
+def rows_timeline(run, tz):
+    calls, cuts = run["calls"], {i for i, _ in run["compactions"]}
+    total = sum(c.get("cost", 0.0) for c in calls)
+    rows = []
+    for i in sorted((i for i, c in enumerate(calls) if "row" in c), key=lambda i: -calls[i]["cost"])[:5]:
+        c = calls[i]
+        rows.append({"call": i + 1, "time": f"{c['ts'].astimezone(tz).day} {c['ts'].astimezone(tz):%b %H:%M}" if c["ts"] else "no time", "est_cost": round(c["cost"], 4),
+                     "context": c["ctx"], "why": reason(calls[i - 1] if i else None, c, i in cuts)})
+    cut = best_cut(run)
+    return rows, total, cut
+
+
+def print_timeline(run, rows, total, cut, tz, prices_from):
+    calls = run["calls"]
+    times = [c["ts"].astimezone(tz) for c in calls if c["ts"]]
+    span = ""
+    if times:
+        a, b = min(times), max(times)
+        span = f", {a.day} {a:%b %Y} from {a:%H:%M} to " + (f"{b:%H:%M}" if a.date() == b.date() else f"{b.day} {b:%b} {b:%H:%M}")
+    print(f"{run['id']} [{run['tag'] or 'untagged'}] about ${total:.2f} at list price ({prices_from}), {len(calls)} calls{span}. An estimate, not a bill")
+    size = max(1, -(-len(calls) // 5))
+    parts = [sum(c.get("cost", 0.0) for c in calls[i:i + size]) for i in range(0, len(calls), size)]
+    print("cost along the way, in equal parts of the calls: " + ", ".join(f"${x:.2f}" for x in parts))
+    print("\nDEAREST CALLS")
+    for r in rows:
+        print(f"  call {r['call']:>4}  {r['time']:>12}  ${r['est_cost']:.2f}  context {human(r['context']):>7}  {r['why']}")
+    part = sum(r["est_cost"] for r in rows) / total
+    print(f"  together {part:.0%} of the run" + (". No single call did it: the length of the session did" if part < 0.15 and len(calls) >= 30 else ""))
+    if cut:
+        c = calls[cut[0]]
+        when = c["ts"].astimezone(tz).strftime(" at %H:%M") if c["ts"] else ""
+        print(f"\nWHERE A FRESH START PAID MOST: before call {cut[0] + 1}{when}, with {human(calls[cut[0] - 1]['ctx'])} tokens in the session. "
+              f"State in a file, clear, go on: about ${cut[1]:.2f} less ({cut[1] / total:.0%})")
+    else:
+        print("\nWHERE A FRESH START PAID MOST: nowhere, it would have saved under 5%")
 
 
 def tally(calls):
@@ -498,7 +603,8 @@ def _pick(cli, facts, key, cast, default):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Read-only token counts from agent session logs.")
-    ap.add_argument("mode", choices=["why", "runs", "daily", "tags"])
+    ap.add_argument("mode", choices=["timeline", "why", "runs", "daily", "tags"])
+    ap.add_argument("run", nargs="?", help="timeline: a run id or its first letters (default: the dearest run)")
     ap.add_argument("--root", default=os.environ.get("TOKEN_METER_ROOT", str(Path.home() / ".claude" / "projects")))
     ap.add_argument("--since")
     ap.add_argument("--until")
@@ -525,20 +631,44 @@ def main(argv=None):
         print(f"nothing to report: {args.files} files read" + (f", {args.older} older files not opened" if args.older else "") + ", no model call" + (" in the days given" if args.since or args.until else "")
               + f", {args.skipped_all} lines skipped (not in the supported format)", file=sys.stderr)
         return 2
-    if args.mode == "why" and args.ledger:
+    if args.run and args.mode != "timeline":
+        print(f"{args.mode} takes no run name. Use: timeline {args.run}", file=sys.stderr)
+        return 2
+    if args.mode in ("why", "timeline") and args.ledger:
         print("--ledger works with runs, daily and tags", file=sys.stderr)
         return 2
     unpriced = None
-    if args.prices or args.mode == "why":
+    if args.prices or args.mode in ("why", "timeline"):
         try:
             unpriced = price_calls(runs, load_prices(args.prices or OWN_PRICES))
         except (OSError, ValueError) as exc:
             print(f"price sheet: {exc}", file=sys.stderr)
             return 2
     summary = None
+    if args.mode in ("why", "timeline"):
+        source = Path(args.prices).name if args.prices else f"prices.json, read {json.loads(OWN_PRICES.read_text(encoding='utf-8'))['read_date']}"
+    if args.mode == "timeline":
+        named = [r for r in runs if r["calls"] and (not args.run or r["id"].startswith(safe_id(args.run)))]
+        exact = [r for r in named if r["id"] == args.run]
+        if args.run and len(exact or named) != 1:
+            print(f"{len(named)} runs start with {safe_id(args.run)}" + (": " + ", ".join(r["id"] for r in named[:5]) if named else f", {len(runs)} runs read"), file=sys.stderr)
+            return 2
+        run = max(exact or named, key=lambda r: sum(c.get("cost", 0.0) for c in r["calls"]))
+        rows, total, cut = rows_timeline(run, tz)
+        if not rows:
+            print("no price for any model in this run. Add it to a price sheet and pass --prices", file=sys.stderr)
+            return 2
+        if args.json:
+            print(json.dumps({"mode": "timeline", "run": run["id"], "est_cost": round(total, 4), "rows": rows,
+                              "fresh_start": {"before_call": cut[0] + 1, "saves": round(cut[1], 4)} if cut else None}, indent=1))
+        else:
+            print_timeline(run, rows, total, cut, tz, source)
+            missing = sum("row" not in c for c in run["calls"])
+            if missing:
+                print(f"no price for {missing} calls: they are missing in every figure above")
+        return 0
     if args.mode == "why":
         rows, total = rows_why(runs, args)
-        source = Path(args.prices).name if args.prices else f"prices.json, read {json.loads(OWN_PRICES.read_text(encoding='utf-8'))['read_date']}"
         if not rows:
             print("no price for any model in these logs. Add it to a price sheet and pass --prices", file=sys.stderr)
             return 2

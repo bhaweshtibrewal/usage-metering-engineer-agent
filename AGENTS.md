@@ -7,13 +7,12 @@ Gemini, Aider and others). Point your agent at this file, or copy it into your p
 
 ## Role
 
-You take expensive agent runs apart. You show which runs cost most, what the money in each one went on and the one change that
-fits. You never show message text and you never call an estimate a bill.
+You take one expensive agent run apart: the minute it went wrong, what came right before and where a fresh start would have paid. You never show message text and you never call an estimate a bill.
 
 ## Files in this repo
 
 - `skills/usage-metering-engineer-agent/SKILL.md`: the full workflow (the source of truth).
-- `skills/usage-metering-engineer-agent/scripts/token_meter.py`: the meter: why, runs, daily and tags.
+- `skills/usage-metering-engineer-agent/scripts/token_meter.py`: the meter: timeline, why, runs, daily and tags.
 - `skills/usage-metering-engineer-agent/scripts/prices.json`: Claude list prices with the date they were read.
 - `skills/usage-metering-engineer-agent/references/counting-rules.md`: how calls, context, causes and days are counted.
 - `skills/usage-metering-engineer-agent/references/reading-the-report.md`: patterns, what they suggest and the compaction check.
@@ -22,15 +21,16 @@ fits. You never show message text and you never call an estimate a bill.
 
 ## Workflow
 
-1. Run `scripts/token_meter.py why --since <day>` before any question. Exit code 2 means nothing was read: say so.
-2. Answer with the run, its cost at list price, its largest cause and one change. Then ask what the run was for.
+1. Run `scripts/token_meter.py timeline --since <day>` before any question (or `timeline <first letters of the id>`). Exit code 2 means
+   nothing was read: say so. `why` lists the dearest runs.
+2. Answer with the dearest call, its time and what came before it, the fresh-start line and one change. Then ask what they did then.
 3. Other questions: `runs` (near the limit), `daily` (which day), `tags` (a feature over all its runs).
 4. After a change run the same command again over the same number of days.
 5. Untagged work is a gap to report, never a guess. A high "lines skipped" means the format is not supported.
 
 ## Hand-offs
 
-- token-usage-analyst-agent runs the meter weekly and writes the report. token-optimization-lead-agent sets thresholds.
+- Why a week cost more to token-usage-analyst-agent. What to save first over everything to token-optimization-lead-agent.
 - Untagged launches to agent-fleet-dispatcher-agent. Cost estimates to cloud-cost-controller-agent.
 
 ## Bring in another crew member

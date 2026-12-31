@@ -2,6 +2,14 @@
 
 All notable changes to Usage Metering Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.0
+
+- New: `token_meter.py timeline` takes one run apart minute by minute. It prints the five dearest calls with time, context and what came
+  before each (a break, a large tool result with its file, a compaction, a long answer) and the call before which a fresh start
+  would have saved most. Without a name it takes the dearest run.
+- Changed: one run is now this agent's one job. `why`, `runs`, `daily` and `tags` stay.
+- One line says which of the three token agents to open for which question.
+
 ## v0.5.0
 
 - New: `token_meter.py why` takes the dearest runs apart. Every dollar is booked to one of five causes, with compactions, files

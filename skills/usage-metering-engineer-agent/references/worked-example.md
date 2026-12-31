@@ -1,6 +1,51 @@
 # Worked examples
 
-## A founder's three dearest runs
+## One run, minute by minute
+
+Invented: Acme Forms, one founder. She answered mails with the agent for a day and it cost as much as a feature. The log is in
+`examples/why` of the repository.
+
+```text
+$ python3 scripts/token_meter.py timeline run-inbox --root examples/why
+run-inbox [untagged] about $4.83 at list price (prices.json, read 2026-12-31), 40 calls, 2 Sep 2026 from 08:03 to 14:51. An estimate, not a bill
+cost along the way, in equal parts of the calls: $0.56, $0.93, $1.25, $0.48, $1.61
+
+DEAREST CALLS
+  call   33   2 Sep 14:30  $1.14  context  142.0k  138.5k tokens written to the cache a second time, after a break of 100 minutes
+  call   23   2 Sep 12:23  $0.86  context  107.0k  103.5k tokens written to the cache a second time, after a break of 100 minutes
+  call   13   2 Sep 10:16  $0.58  context   72.0k  68.5k tokens written to the cache a second time, after a break of 100 minutes
+  call    1   2 Sep 08:03  $0.25  context   30.0k  the start: instructions, tools and the first question
+  call   40   2 Sep 14:51  $0.07  context  166.5k  163.0k tokens of session sent again
+  together 60% of the run
+
+WHERE A FRESH START PAID MOST: before call 23 at 12:23, with 103.5k tokens in the session. State in a file, clear, go on: about $1.04 less (21%)
+```
+
+What the agent answers: "Three breaks of 100 minutes cost $2.58 of the $4.83. After each one the whole session was written to the
+cache again, the last time 138,500 tokens at 14:30 for $1.14. Clear before you go to lunch: every mail is a new job. One fresh start
+before the second break alone would have saved about $1.04."
+
+The other dear run looks different:
+
+```text
+$ python3 scripts/token_meter.py timeline run-build --root examples/why
+run-build [csv-export] about $10.82 at list price (prices.json, read 2026-12-31), 150 calls, 1 Sep 2026 from 08:02 to 13:00. An estimate, not a bill
+cost along the way, in equal parts of the calls: $1.65, $1.94, $2.45, $2.95, $1.83
+
+DEAREST CALLS
+  call    1   1 Sep 08:02  $0.25  context   30.0k  the start: instructions, tools and the first question
+  call  126   1 Sep 12:12  $0.14  context   35.0k  the first call after a compaction
+  call  125   1 Sep 12:10  $0.11  context  377.2k  374.4k tokens of session sent again
+  call  124   1 Sep 12:08  $0.11  context  374.4k  371.6k tokens of session sent again
+  call  123   1 Sep 12:06  $0.11  context  371.6k  368.8k tokens of session sent again
+  together 7% of the run. No single call did it: the length of the session did
+
+WHERE A FRESH START PAID MOST: before call 65 at 10:10, with 206.4k tokens in the session. State in a file, clear, go on: about $1.81 less (17%)
+```
+
+No call stands out. The session was too long, and the line to remember is the last one: 206,400 tokens, at 10:10.
+
+## Her three dearest runs
 
 Invented: Acme Forms, one founder, two days, three runs. The logs are in `examples/why` of the repository.
 
