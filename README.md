@@ -23,6 +23,35 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>The run over your line is marked</h3>
+
+<img align="right" src="assets/row-1.svg" alt="The run over your line is marked: a captured run" width="470">
+
+You set the peak context to watch for, and any run at or above it is marked in the list.
+
+<br clear="all">
+
+<h3>Are your launches tagged?</h3>
+
+<img align="right" src="assets/row-2.svg" alt="Are your launches tagged?: a captured run" width="470">
+
+It counts how many launches carry a task tag, so untagged work cannot hide in a total.
+
+<br clear="all">
+
+<h3>A cost estimate, labelled as one</h3>
+
+<img align="right" src="assets/row-3.svg" alt="A cost estimate, labelled as one: quoted from the worked example" width="470">
+
+Cost comes from a dated list price or your own sheet and is always called an estimate.
+
+<br clear="all">
+
+**What it won't do:** saying why a week cost more (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or setting limits (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
 **That run cost five times what you expected. When did it go wrong?** One command, on the log you already have:
 
 ```text
@@ -58,35 +87,6 @@ $ python3 scripts/token_meter.py why
 
 From the invented logs in `examples/why`. Every dollar is booked to one of five causes, at a dated list price. It reads
 Claude Code logs, prints counts only and changes nothing. It cannot see pictures or whether a run was needed.
-
-<h3>The run over your line is marked</h3>
-
-<img align="right" src="assets/row-1.svg" alt="The run over your line is marked: a captured run" width="470">
-
-You set the peak context to watch for, and any run at or above it is marked in the list.
-
-<br clear="all">
-
-<h3>Are your launches tagged?</h3>
-
-<img align="right" src="assets/row-2.svg" alt="Are your launches tagged?: a captured run" width="470">
-
-It counts how many launches carry a task tag, so untagged work cannot hide in a total.
-
-<br clear="all">
-
-<h3>A cost estimate, labelled as one</h3>
-
-<img align="right" src="assets/row-3.svg" alt="A cost estimate, labelled as one: quoted from the worked example" width="470">
-
-Cost comes from a dated list price or your own sheet and is always called an estimate.
-
-<br clear="all">
-
-**What it won't do:** saying why a week cost more (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or setting limits (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)).
-
-<details>
-<summary><b>Everything it does, in full</b></summary>
 
 1. **Takes one run apart** (`timeline`): the five dearest calls, what came before each and where a fresh start would have paid.
    **Ranks the dearest runs** (`why`): five causes that add up to 100%, what was seen and one change per run.
