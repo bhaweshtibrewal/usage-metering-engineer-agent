@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Usage Metering Engineer Agent: Calls, peak context and tokens per run, day and task tag. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Usage Metering Engineer Agent: See when an agent run got expensive and what came right before. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Usage Metering Engineer Agent: AI agent skill
 
-<h3>Find the agent run that came closest to the context limit, by name.</h3>
+<h3>See when an agent run got expensive and what came right before.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of token_meter.py on three small invented logs: one run is marked over its peak and two of four launches carry a task tag." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of token_meter.py on an invented log: three breaks of 100 minutes were the dearest moments of one run." width="100%"></picture></p>
 
 </div>
 
@@ -23,9 +23,17 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>What each run paid for</h3>
+
+<img align="right" src="assets/row-1.svg" alt="What each run paid for: a captured run" width="470">
+
+Every dollar of a dear run is booked to one of five causes, with one change to make.
+
+<br clear="all">
+
 <h3>The run over your line is marked</h3>
 
-<img align="right" src="assets/row-1.svg" alt="The run over your line is marked: a captured run" width="470">
+<img align="right" src="assets/row-2.svg" alt="The run over your line is marked: a captured run" width="470">
 
 You set the peak context to watch for, and any run at or above it is marked in the list.
 
@@ -33,7 +41,7 @@ You set the peak context to watch for, and any run at or above it is marked in t
 
 <h3>Are your launches tagged?</h3>
 
-<img align="right" src="assets/row-2.svg" alt="Are your launches tagged?: a captured run" width="470">
+<img align="right" src="assets/row-3.svg" alt="Are your launches tagged?: a captured run" width="470">
 
 It counts how many launches carry a task tag, so untagged work cannot hide in a total.
 
@@ -41,13 +49,13 @@ It counts how many launches carry a task tag, so untagged work cannot hide in a 
 
 <h3>A cost estimate, labelled as one</h3>
 
-<img align="right" src="assets/row-3.svg" alt="A cost estimate, labelled as one: quoted from the worked example" width="470">
+<img align="right" src="assets/row-4.svg" alt="A cost estimate, labelled as one: quoted from the worked example" width="470">
 
 Cost comes from a dated list price or your own sheet and is always called an estimate.
 
 <br clear="all">
 
-**What it won't do:** saying why a week cost more (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or setting limits (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)).
+**What it won't do:** why a week cost more (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or ranking what to save across everything (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -114,8 +122,8 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/usage-metering-engineer-agent
 cd usage-metering-engineer-agent/examples
-python3 -I ../skills/usage-metering-engineer-agent/scripts/token_meter.py runs --root logs/ --warn-peak 150000 | cut -d'|' -f1-3,6
-python3 -I ../skills/usage-metering-engineer-agent/scripts/token_meter.py tags --root logs/ | cut -d'|' -f1-2,4
+python3 -I ../skills/usage-metering-engineer-agent/scripts/token_meter.py timeline run-inbox --root why/ | tail -n +4
+python3 -I ../skills/usage-metering-engineer-agent/scripts/token_meter.py why --root why/ | sed -n 3,6p
 python3 -I ../skills/usage-metering-engineer-agent/scripts/token_meter.py runs --root logs/ | cut -d'|' -f1,6
 python3 -I ../skills/usage-metering-engineer-agent/scripts/token_meter.py tags --root logs/ | grep launches
 ```
