@@ -1,6 +1,6 @@
 # Usage Metering Engineer Agent
 
-> Usage Metering Engineer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It reads agent session logs and reports calls, peak context and the four token types per run, per day and per task tag, with optional estimated cost. Read-only; never prints message text. Free under Apache-2.0.
+> Usage Metering Engineer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See when an agent run got expensive and what came right before. Takes one run apart minute by minute: its five dearest calls with time, tool and file, what came before each and where a fresh start would have paid. Books every dollar to one of five causes. Free under Apache-2.0.
 
 Usage Metering Engineer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/usage-metering-engineer-agent. Apache-2.0. See NOTICE.
