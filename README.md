@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/usage-metering-engineer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/usage-metering-engineer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,24 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **Usage Metering Engineer Agent** (job title: Usage Metering Engineer) is a free, open-source AI agent skill. It reads coding agent session logs and reports calls, peak context and the four token types per run, per day and per task tag, never printing message text. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**Why was that run so expensive?** One command, on the logs you already have:
+
+```text
+$ python3 scripts/token_meter.py why
+1. run-build [csv-export] about $10.82, 66% of all | 150 calls, largest context 377.2k
+   paid for: reading it all again 49%, adding new text 32%, writing answers 17%, loading the start 2%
+   seen: 1 compactions, the largest at 377.2k; read more than once: export.py 4 times
+   change: a checkpoint: save state in a file, clear and go on from the file
+
+2. run-inbox [untagged] about $4.83, 30% of all | 40 calls, largest context 166.5k
+   paid for: paying twice for a cold cache 52%, adding new text 23%, reading it all again 14%, ...
+   seen: cache rebuilt 3 times
+   change: clear before a break and choose model and effort at the start
+```
+
+From the invented logs in `examples/why`. Every dollar is booked to one of five causes, at a dated list price. It reads
+Claude Code logs, prints counts only and changes nothing. It cannot see pictures or whether a run was needed.
 
 <h3>The run over your line is marked</h3>
 
@@ -43,7 +61,7 @@ It counts how many launches carry a task tag, so untagged work cannot hide in a 
 
 <img align="right" src="assets/row-3.svg" alt="A cost estimate, labelled as one: quoted from the worked example" width="470">
 
-Cost comes only from a price sheet you supply and is always called an estimate.
+Cost comes from a dated list price or your own sheet and is always called an estimate.
 
 <br clear="all">
 
@@ -52,24 +70,19 @@ Cost comes only from a price sheet you supply and is always called an estimate.
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-1. Reads JSON Lines session logs under a folder you choose (default `~/.claude/projects`).
-2. Counts each model request once, even when the log repeats it per content block.
-3. Reports calls, peak context and the four token types (new input, cache-write input, cache-read input, output) per run, per day
+1. **Takes the dearest runs apart** (`why`): five causes that add up to 100%, what was seen and one change per run.
+2. Ships Claude list prices with the date they were read. Your own sheet works too (`--prices`). It is always an estimate.
+3. Counts each model request once, also when the log repeats it or a resumed session copied it.
+4. Reports calls, peak context and the four token types (new input, cache-write input, cache-read input, output) per run, per day
    or per task tag.
-4. Counts agent launches with and without a `[task:<id>]` tag.
-5. Optionally appends rows to a CSV ledger, skipping rows already there.
-6. Prints numbers and ids only. It never prints message text and never changes a log.
-7. Optionally adds an `est_cost` column from a price sheet you supply (`--prices`), clearly labelled as an estimate.
-8. **Compaction check.** Flags any model that compacts far past its configured window.
-9. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/usage-metering-engineer-agent.md`, detects what
-   it can and asks at most 5 questions with defaults (never a secret, never over your edits).
+5. Shows compactions with the size before each, files read more than once and the largest tool result.
+6. Counts agent launches with and without a `[task:<id>]` tag.
+7. Keeps an optional CSV ledger. A row for the same period is updated, never doubled.
+8. Prints numbers, ids and file names without their folder. It never prints message text and never changes a log.
 
 **Supported logs:** JSON Lines with a `message.usage` block (`input_tokens`, `cache_creation_input_tokens`,
 `cache_read_input_tokens`, `output_tokens`), as Claude Code session transcripts write. Other formats are untested;
-lines that do not match are skipped and counted.
-
-It is the meter. Token Usage Analyst Agent runs it weekly and writes the report. Token Optimization Lead Agent sets
-the thresholds.
+lines that do not match are skipped and counted. When nothing was read it says so and ends with exit code 2.
 
 </details>
 
@@ -119,29 +132,28 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
-`.crew/usage-metering-engineer-agent.md` (this role's answers). If they are missing it detects what it can from your
-project, asks at most 5 short questions with a default for each and shows what it will save before saving it. Say
-"skip" to use the defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a
-secret (only the name of an environment variable) and never overwrites a line you edited.
+You get the dearest runs first, before any question. Then the skill reads `.crew/profile.md` (shared by every crew member) and
+`.crew/usage-metering-engineer-agent.md` if they exist and asks at most 2 short questions with defaults: your time zone and your own
+prices, if you have any. Skip any question, or say "reconfigure" later. No secrets are stored, only environment variable
+names.
 
 ## How it works
 
 1. The skill is one folder: `skills/usage-metering-engineer-agent/SKILL.md`, the read-only script `scripts/token_meter.py` and four reference files.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The script uses only the Python standard library. No binary, no background process, no network and no account.
+4. The skill is Markdown and one Python script (standard library, no network). It writes nothing except a ledger you ask for: no binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes. Every figure you report comes from a command you ran. Put the command
-  beside the figure.
-- Never print, quote or summarise transcript text, tool inputs or tool results. They can hold keys and private data.
-- Never edit, move or delete a transcript.
+- Every figure comes from a command you ran, with the command beside it. Never invent one.
+- Never print, quote or summarise message text, tool inputs or tool results. They can hold keys and private data.
+- Never edit, move or delete a log.
+- Money is an estimate at list price with its date (`scripts/prices.json`, read 31 Dec 2026) or from the person's own sheet (`--prices`). Never call it a bill.
+- One change per run, then the same command again.
+- Untagged work is reported as a gap, never guessed into a task.
 
 </details>
 
@@ -152,20 +164,20 @@ From `SKILL.md`, word for word:
 
 The skill loads when a request looks like one of these:
 
-- "Which of my agent runs used the most context this week?"
-- "Show me tokens per day for the last month."
-- "How many of my sub-agent launches are tagged?"
-- "Start a usage ledger I can add to every Friday."
-- "Roughly what did this week cost with my price sheet?"
+- "Why was that run so expensive?"
+- "Which agent runs cost the most this week?"
+- "How big does context get before a run ends?"
+- "Did my new setup help?"
+- "What did this feature cost over all its runs?"
+- "Are my sub-agent launches tagged so I can tell tasks apart?"
 
 ## Example prompts
 
 ```text
-Run the token meter on my agent logs since Monday and tell me the three biggest runs and why.
-
-Show daily token use for this month in my time zone (+01:00) and add it to usage.csv.
-
-Run the meter for last week with prices.json and show the estimated cost per task tag.
+Take my five dearest runs of the last 7 days apart and give me one change for each.
+Compare the week before and after I shortened CLAUDE.md. Same number of days.
+What did the task csv-export cost so far, at list price?
+Which runs went past 150k tokens this week?
 ```
 
 </details>

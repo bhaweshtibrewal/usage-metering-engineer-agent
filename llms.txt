@@ -5,7 +5,7 @@
 Usage Metering Engineer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/usage-metering-engineer-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.4.0. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.5.0. The skill file is the source of truth for the workflow.
 
 Self-setup: on first use it reads .crew/profile.md and .crew/usage-metering-engineer-agent.md, detects what it can and asks at most 5 questions with defaults; "reconfigure" asks again.
 
@@ -25,6 +25,8 @@ Self-setup: on first use it reads .crew/profile.md and .crew/usage-metering-engi
 - [reading-the-report.md](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent/blob/main/skills/usage-metering-engineer-agent/references/reading-the-report.md): reference the skill loads on demand
 - [task-tags.md](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent/blob/main/skills/usage-metering-engineer-agent/references/task-tags.md): reference the skill loads on demand
 - [worked-example.md](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent/blob/main/skills/usage-metering-engineer-agent/references/worked-example.md): reference the skill loads on demand
+- [token_meter.py](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent/blob/main/skills/usage-metering-engineer-agent/scripts/token_meter.py): standard-library script the skill runs
+- [prices.json](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent/blob/main/skills/usage-metering-engineer-agent/scripts/prices.json): reference the skill loads on demand
 
 ## Install
 

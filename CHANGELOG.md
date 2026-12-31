@@ -2,6 +2,21 @@
 
 All notable changes to Usage Metering Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `token_meter.py why` takes the dearest runs apart. Every dollar is booked to one of five causes, with compactions, files
+  read again, the largest tool result and one change per run.
+- New: `scripts/prices.json`, Claude list prices read on 31 Dec 2026. You no longer need your own price sheet to start.
+- The compaction check now exists in the script. Earlier versions described it, but no code did it.
+- Fixed: when one request was logged on several lines, the first, partial output count was kept. The last one counts now.
+- Fixed: a resumed session that copied earlier lines into a second file was counted twice.
+- Fixed: a price sheet with other key names (`input` for `input_new`) or a missing price counted that kind of token as free and
+  still said "calls with no price: 0". Both sets of names work now and a missing price is refused.
+- Fixed: a second `--ledger` run on the same day kept the first half-day numbers. The row is updated now and the period carries
+  the real last day. Old rows that end in `..now` hold the numbers of their first run: delete them and run that period again.
+- Fixed: an empty folder or a period without calls printed an empty table and ended as fine. It is exit code 2 now.
+- `--ledger` refuses a CSV file that is not a ledger.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

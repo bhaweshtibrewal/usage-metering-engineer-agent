@@ -136,7 +136,7 @@ def test_price_sheet_unknown_family_is_counted():
     with tempfile.TemporaryDirectory() as root:
         build(root)
         sheet = pathlib.Path(root) / "prices.json"
-        sheet.write_text(json.dumps({"nomatch": {"output": 2}}))
+        sheet.write_text(json.dumps({"nomatch": {"input_new": 1, "cache_write": 1, "cache_read": 1, "output": 2}}))
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             token_meter.main(["runs", "--root", root, "--prices", str(sheet)])
