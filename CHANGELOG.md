@@ -2,6 +2,12 @@
 
 All notable changes to Usage Metering Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- The page has a new title: "Usage Metering Engineer: know what each AI agent run really costs". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.6.0
 
 - New: `token_meter.py timeline` takes one run apart minute by minute. It prints the five dearest calls with time, context and what came

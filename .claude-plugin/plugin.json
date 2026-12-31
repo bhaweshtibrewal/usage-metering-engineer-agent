@@ -1,7 +1,7 @@
 {
   "name": "usage-metering-engineer-agent",
   "description": "Use when one agent run cost far more than you expected and you want to see the moment it went wrong, why an agent run was expensive, which agent runs, days or tasks used the most tokens, how close a run came to the context limit, whether your agent launches are tagged so tasks can be told apart or what a week cost at list price or with your own price sheet. Also for a small CSV ledger of usage. Takes one run apart minute by minute: its five dearest calls with time, tool and file, what came before each and where a fresh start would have paid. Books every dollar to one of five causes. Reads your agent session logs and counts each model request once. Reads only and never prints a message. Not for why a week cost more (use token-usage-analyst-agent) or for ranking what to save across everything (use token-optimization-lead-agent).",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
