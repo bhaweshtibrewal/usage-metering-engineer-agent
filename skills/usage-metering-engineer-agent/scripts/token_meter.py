@@ -615,7 +615,8 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--ledger")
     ap.add_argument("--prices", help="optional JSON price sheet you supply; adds an est_cost column (an estimate)")
-    args = ap.parse_args(argv)
+    # intermixed: the run name may come after an option (`timeline --root T run`); plain parse_args refuses that before Python 3.12
+    args = ap.parse_intermixed_args(argv)
     facts = load_profile(args.profile)
     args.utc_offset = _pick(args.utc_offset, facts, "utc_offset", str, "+00:00")
     args.warn_peak = _pick(args.warn_peak, facts, "context_warn_peak", lambda v: int(str(v).replace(",", "").replace("_", "")), 150_000)

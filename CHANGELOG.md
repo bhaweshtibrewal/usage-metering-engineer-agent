@@ -2,6 +2,10 @@
 
 All notable changes to Usage Metering Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.3
+
+- Fixed: on Python 3.9 to 3.11, `token_meter.py timeline --root <folder> <run>` stopped with "unrecognized arguments" when the run name came after an option. Any order works now, on every Python.
+
 ## v0.6.2
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

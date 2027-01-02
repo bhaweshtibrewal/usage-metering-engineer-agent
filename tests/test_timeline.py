@@ -72,3 +72,16 @@ def test_worked_example_shows_what_the_script_prints():
     page = (ROOT / "skills/usage-metering-engineer-agent/references/worked-example.md").read_text()
     for name in ("run-inbox", "run-build"):
         assert run("timeline", name, "--root", str(ROOT / "examples/why"))[1].rstrip() in page
+
+
+def test_run_name_after_an_option_on_every_python():
+    # Python 3.9 to 3.11 refused `timeline --root T run` with "unrecognized arguments" (v0.6.2 on the 3.9 check).
+    log = [ev("1", 10, 0, write=30000), ev("2", 10, 1, write=10, read=30000)]
+    try:
+        after, first = tl(log, "run-a"), None
+        with tempfile.TemporaryDirectory() as t:
+            pathlib.Path(t, "run-a.jsonl").write_text("\n".join(json.dumps(e) for e in log))
+            first = run("timeline", "run-a", "--root", t)
+    except SystemExit as exc:
+        raise AssertionError(f"the arguments were refused: exit {exc.code}")
+    assert after[0] == 0 and after == first, (after, first)
